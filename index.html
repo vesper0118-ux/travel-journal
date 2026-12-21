@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#dceefa">
+<title>My Travel Journal｜旅行手帳</title>
+<style>
+:root{--blue:#9dc9e7;--deep:#477da4;--pale:#e6f2fa;--ink:#35475a;--muted:#8293a0}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f2;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{padding:22px 16px 16px;background:linear-gradient(140deg,#dceefa,#f5f3e8);border-radius:0 0 25px 25px}
+main{max-width:760px;margin:auto;padding:14px 12px 95px}
+.paper{background:#fff;border:1px solid #e7edf0;border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #45657a0b}
+.muted{color:var(--muted);font-size:12px}
+.pill{background:#e9f3fa;border-radius:20px;padding:6px 11px;font-size:12px;color:var(--deep)}
+button{cursor:pointer;font:inherit}
+input,select,textarea{width:100%;border:1px solid #dce6eb;border-radius:10px;padding:10px;background:#fff;color:var(--ink);font-size:14px;min-width:0}
+label{display:block;font-size:12px;color:#708391;margin:9px 0 5px}
+.primary{background:#578db4;color:white;border:0;border-radius:11px;padding:10px 15px;font-weight:600}
+.secondary{background:#e9f3fa;color:var(--deep);border:0;border-radius:10px;padding:9px 12px}
+.nav{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 1px;border-radius:12px;color:#83939e;font-size:10px;border:0;background:transparent;min-width:0}
+.nav span:first-child{font-size:19px}
+.nav.active{background:#e8f3fa;color:var(--deep);font-weight:700}
+.section{display:none}.section.active{display:block}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fieldgrid .wide{grid-column:1/-1}
+.daybtn{border:0;border-radius:12px;padding:9px 13px;background:#eef2f3;color:#71818c;white-space:nowrap;font-size:12px}
+.daybtn.active{background:#578db4;color:white}
+.timeline{border-left:2px solid #c7dfed;margin-left:9px;padding-left:15px}
+.stop{position:relative;padding-bottom:17px}
+.stop:before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:#85b6d5;border:2px solid white}
+.expense{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #edf1f3}
+.checkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px}
+.checkrow input{width:18px;height:18px;accent-color:#578db4}
+.smallbtn{font-size:11px;color:#6f8ba0;padding:5px;border:0;background:transparent}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:1px solid #e6edf0;padding:7px 3px;background:#fffffff2}
+.bottomnav>div{display:grid;grid-template-columns:repeat(7,1fr);max-width:760px;margin:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);border-radius:12px;padding:9px 15px;font-size:13px;color:white;background:#477da4;z-index:30;display:none}
+@media(min-width:600px){header{padding-left:max(22px,calc((100% - 728px)/2));padding-right:max(22px,calc((100% - 728px)/2))}}
+</style>
+</head>
+<body>
+<header>
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <div><div class="muted" style="letter-spacing:2px;color:#648aa5">✳ YOUR PERSONAL TRAVEL PLANNER</div><div id="heroTitle" style="font-size:25px;font-weight:750;margin-top:8px">Let's go travel! ✈</div><div id="heroSub" class="muted" style="margin-top:4px">把每一段旅程，收藏成回憶。</div></div>
+  <div style="font-size:48px">🧳</div>
+ </div>
+ <div class="paper" style="margin-top:16px;background:#ffffffc9">
+  <div style="display:flex;justify-content:space-between"><b>✎ 我的旅行計畫</b><span class="pill">TRAVEL NOTE</span></div>
+  <div class="fieldgrid" style="margin-top:13px">
+   <div><div class="muted">目的地</div><b id="heroPlace">尚未設定</b></div>
+   <div><div class="muted">旅遊日期</div><b id="heroDate">待填寫</b></div>
+   <div><div class="muted">同行人數</div><b id="heroPeople">待填寫</b></div>
+   <div><div class="muted">旅程狀態</div><b>準備出發 ♡</b></div>
+  </div>
+ </div>
+</header>
+<main>
+<section id="s-home" class="section active">
+ <div style="font-weight:700;margin-bottom:12px">☁ 旅程總覽</div>
+ <div class="paper"><b>📍 旅行基本資料</b><div class="fieldgrid">
+  <div class="wide"><label>旅遊名稱／目的地</label><input id="fPlace" placeholder="例如：日本・東京自由行"></div>
+  <div><label>出發日期</label><input id="fDate" type="date"></div><div><label>回程日期</label><input id="fEnd" type="date"></div>
+  <div><label>旅遊人數</label><input id="fPeople" type="number" min="1" placeholder="人數"></div><div><label>主要幣別</label><select id="fCurrency"><option>TWD</option><option>JPY</option><option>USD</option><option>EUR</option><option>KRW</option><option>THB</option><option>其他</option></select></div>
+  <div class="wide"><label>旅遊備註</label><textarea id="fNote" rows="2" placeholder="集合時間、注意事項、其他資訊..."></textarea></div>
+ </div><button class="primary" style="width:100%;margin-top:12px" id="saveBasic">儲存旅程資料</button></div>
+ <div class="fieldgrid">
+  <div class="paper"><div style="font-size:25px">✈️</div><div class="muted">航班住宿</div><b>交通與訂房</b><br><button class="smallbtn" data-go="flight">查看資訊 →</button></div>
+  <div class="paper"><div style="font-size:25px">🗺️</div><div class="muted">每日行程</div><b>景點與交通</b><br><button class="smallbtn" data-go="itinerary">安排旅程 →</button></div>
+  <div class="paper"><div style="font-size:25px">💰</div><div class="muted">旅遊記帳</div><b>支出統計</b><br><button class="smallbtn" data-go="expense">查看帳本 →</button></div>
+  <div class="paper"><div style="font-size:25px">🎒</div><div class="muted">行李準備</div><b>出發前檢查</b><br><button class="smallbtn" data-go="packing">整理行李 →</button></div>
+ </div>
+ <div class="paper"><b>🌷 旅行小提醒</b><p class="muted">重要訂單、護照、交通票券及預約資料，記得事先整理好喔！</p></div>
+</section>
+<section id="s-flight" class="section">
+ <h3>✈️ 航班與住宿</h3>
+ <div class="paper"><b>去程航班</b><div class="fieldgrid">
+  <div><label>航空公司</label><input id="air1" placeholder="航空公司"></div><div><label>航班編號</label><input id="num1" placeholder="例如：CIxxx"></div>
+  <div><label>出發機場</label><input id="from1" placeholder="機場／航廈"></div><div><label>抵達機場</label><input id="to1" placeholder="機場／航廈"></div>
+  <div><label>出發日期時間</label><input id="time1" type="datetime-local"></div><div><label>抵達日期時間</label><input id="time2" type="datetime-local"></div>
+ </div></div>
+ <div class="paper"><b>回程航班</b><div class="fieldgrid">
+  <div><label>航空公司</label><input id="air2" placeholder="航空公司"></div><div><label>航班編號</label><input id="num2" placeholder="航班編號"></div>
+  <div><label>出發機場</label><input id="from2" placeholder="機場／航廈"></div><div><label>抵達機場</label><input id="to2" placeholder="機場／航廈"></div>
+  <div><label>出發日期時間</label><input id="time3" type="datetime-local"></div><div><label>抵達日期時間</label><input id="time4" type="datetime-local"></div>
+ </div></div>
+ <h3>🏨 住宿資訊</h3><div id="hotelCards"></div><button class="secondary" style="width:100%" id="addHotel">＋ 新增住宿</button>
+ <button class="primary" style="width:100%;margin-top:12px" id="saveFlight">儲存航班及住宿</button>
+</section>
+<section id="s-itinerary" class="section">
+ <h3>🗺️ 每日行程</h3><div class="muted">依日期整理景點、交通與住宿</div><div id="days" style="display:flex;gap:8px;overflow-x:auto;padding:12px 0"></div>
+ <div class="paper"><div style="display:flex;justify-content:space-between"><b id="dayTitle">Day 1 行程</b><span class="pill" id="dayDate">待設定</span></div><div class="timeline" style="margin-top:18px" id="stops"></div><button class="secondary" style="width:100%" id="addStop">＋ 新增行程</button></div>
+ <div class="paper"><b>🏨 當日住宿</b><label>住宿名稱</label><input id="dayHotel" placeholder="飯店名稱／待確認"><label>住宿備註</label><input id="dayHotelNote" placeholder="地址、入住時間等"><button class="primary" style="width:100%;margin-top:12px" id="saveDayHotel">儲存住宿</button></div>
+</section>
+<section id="s-expense" class="section">
+ <h3>💰 旅遊記帳</h3><div class="paper" style="background:#e8f2f8"><div class="muted">目前記錄總支出（各幣別分開加總）</div><div id="totalExpense" style="font-size:25px;font-weight:750;margin-top:7px">0</div><div class="muted" id="expenseCount">共 0 筆消費</div></div>
+ <div class="paper"><b>＋ 新增花費</b><div class="fieldgrid">
+  <div><label>日期</label><input id="eDate" type="date"></div><div><label>金額</label><input id="eAmount" type="number" min="0" step="any" placeholder="0"></div>
+  <div class="wide"><label>消費項目</label><input id="eItem" placeholder="例如：午餐、車票"></div>
+  <div><label>分類</label><select id="eCategory"><option>餐飲</option><option>住宿</option><option>交通</option><option>門票</option><option>伴手禮</option><option>購物</option><option>其他</option></select></div>
+  <div><label>幣別</label><select id="eCurrency"><option>JPY</option><option>TWD</option><option>USD</option><option>EUR</option><option>KRW</option><option>其他</option></select></div>
+  <div class="wide"><label>付款人</label><input id="ePayer" placeholder="姓名／暱稱"></div>
+ </div><button class="primary" style="width:100%;margin-top:12px" id="addExpense">新增這筆花費</button></div>
+ <div class="paper"><b>支出明細</b><div id="expenseList"></div></div>
+</section>
+<section id="s-packing" class="section">
+ <h3>🎒 行李準備</h3><div class="paper"><div style="display:flex;justify-content:space-between"><b>準備進度</b><span class="muted" id="progress">0 / 0</span></div><div style="height:7px;background:#e8eef1;border-radius:8px;margin-top:12px;overflow:hidden"><div id="progressBar" style="height:7px;width:0;background:#7eb2d2"></div></div></div>
+ <div class="paper"><b>＋ 新增物品</b><div style="display:flex;gap:8px;margin-top:12px"><input id="newPack" placeholder="輸入行李項目"><button class="primary" id="addPack">新增</button></div><label>分類</label><select id="packCat"><option>重要證件</option><option>衣物</option><option>盥洗用品</option><option>電子用品</option><option>藥品</option><option>其他</option></select></div><div id="packList"></div>
+</section>
+<section id="s-map" class="section">
+ <h3>📍 收藏地點</h3><div class="paper"><b>新增景點／餐廳</b><label>地點名稱</label><input id="mName" placeholder="景點或餐廳名稱"><label>地址／Google Maps 網址</label><input id="mAddress" placeholder="貼上地址或網址"><label>備註</label><input id="mNote" placeholder="營業時間、預約資訊等"><button id="addMap" class="primary" style="width:100%;margin-top:12px">收藏地點</button></div><div id="mapList"></div><div class="muted">地點收藏清單不會自動產生導航路線，請以實際地圖資料為準。</div>
+</section>
+<section id="s-info" class="section">
+ <h3>📖 旅遊資訊小本本</h3><div class="paper"><b>重要聯絡資訊</b><label>緊急聯絡人</label><input id="iContact" placeholder="姓名與電話"><label>旅遊保險資訊</label><input id="iInsurance" placeholder="保單／聯絡電話"><label>當地緊急電話</label><input id="iEmergency" placeholder="依目的地查證後填寫"><label>網路／SIM 卡</label><input id="iInternet" placeholder="電信商、方案、取件方式"></div>
+ <div class="paper"><b>其他備忘</b><textarea id="iMemo" rows="5" placeholder="預約資訊、交通票券、注意事項、重要網址..."></textarea><button id="saveInfo" class="primary" style="width:100%;margin-top:12px">儲存旅遊資訊</button></div>
+</section>
+</main>
+<nav class="bottomnav"><div>
+ <button class="nav active" data-page="home"><span>⌂</span>首頁</button><button class="nav" data-page="flight"><span>✈</span>航班住宿</button><button class="nav" data-page="itinerary"><span>🗓</span>行程</button><button class="nav" data-page="expense"><span>💰</span>記帳</button><button class="nav" data-page="packing"><span>🎒</span>行李</button><button class="nav" data-page="map"><span>📍</span>地圖</button><button class="nav" data-page="info"><span>📖</span>資訊</button>
+</div></nav><div id="toast" class="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),key='my-travel-journal-template-v1';
+let data={basic:{},flight:{},hotels:[{},{}],days:[{stops:[]}],expenses:[],packing:[],maps:[],info:{}};
+try{const old=localStorage.getItem(key);if(old)data={...data,...JSON.parse(old)}}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){alert('瀏覽器儲存空間不足，請先匯出或備份資料。')}};
+const val=id=>$(id).value,put=(id,v)=>{if($(id))$(id).value=v||''};
+const toast=s=>{let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',1700)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function page(p){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='s-'+p));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>page(b.dataset.go));
+function fillBasic(){let b=data.basic;[['fPlace','place'],['fDate','date'],['fEnd','end'],['fPeople','people'],['fCurrency','currency'],['fNote','note']].forEach(([id,k])=>put(id,b[k]));$('heroTitle').textContent=b.place||"Let's go travel! ✈";$('heroPlace').textContent=b.place||'尚未設定';$('heroDate').textContent=b.date?(b.date+' ～ '+(b.end||'')):'待填寫';$('heroPeople').textContent=b.people?b.people+' 人':'待填寫'}
+$('saveBasic').onclick=()=>{data.basic={place:val('fPlace'),date:val('fDate'),end:val('fEnd'),people:val('fPeople'),currency:val('fCurrency'),note:val('fNote')};save();fillBasic();renderDays();toast('旅程資料已儲存 ♡')};
+const flightIds=['air1','num1','from1','to1','time1','time2','air2','num2','from2','to2','time3','time4'];
+function renderHotels(){let host=$('hotelCards');host.innerHTML='';data.hotels.forEach((h,i)=>{let d=document.createElement('div');d.className='paper';d.innerHTML=`<b>🏨 住宿 ${i+1}</b><div class="fieldgrid"><div class="wide"><label>飯店名稱</label><input data-h="name" placeholder="飯店名稱"></div><div class="wide"><label>地址</label><input data-h="address" placeholder="飯店地址"></div><div><label>入住日期</label><input data-h="checkin" type="date"></div><div><label>退房日期</label><input data-h="checkout" type="date"></div><div><label>入住時間</label><input data-h="intime" type="time"></div><div><label>退房時間</label><input data-h="outtime" type="time"></div><div class="wide"><label>訂房編號／網址／備註</label><input data-h="note" placeholder="訂單資訊"></div></div><button class="smallbtn" data-remove>刪除此住宿</button>`;d.querySelectorAll('[data-h]').forEach(x=>x.value=h[x.dataset.h]||'');d.querySelector('[data-remove]').onclick=()=>{data.hotels.splice(i,1);renderHotels()};host.appendChild(d)})}
+$('addHotel').onclick=()=>{data.hotels.push({});renderHotels()};
+$('saveFlight').onclick=()=>{flightIds.forEach(id=>data.flight[id]=val(id));data.hotels.forEach((h,i)=>{let card=$('hotelCards').children[i];if(card)card.querySelectorAll('[data-h]').forEach(x=>h[x.dataset.h]=x.value)});save();toast('航班與住宿已儲存')};
+let activeDay=0;
+function renderDays(){let count=1;if(data.basic.date&&data.basic.end){let a=new Date(data.basic.date+'T12:00:00'),b=new Date(data.basic.end+'T12:00:00');count=Math.max(1,Math.min(30,Math.round((b-a)/86400000)+1))}while(data.days.length<count)data.days.push({stops:[]});if(data.days.length>count)data.days=data.days.slice(0,count);let host=$('days');host.innerHTML='';data.days.forEach((d,i)=>{let b=document.createElement('button');b.className='daybtn'+(i===activeDay?' active':'');b.textContent='Day '+(i+1);b.onclick=()=>{activeDay=i;renderDays()};host.appendChild(b)});let d=data.days[activeDay]||{stops:[]};$('dayTitle').textContent='Day '+(activeDay+1)+' 行程';let date='待設定';if(data.basic.date){let dt=new Date(data.basic.date+'T12:00:00');dt.setDate(dt.getDate()+activeDay);date=dt.toLocaleDateString('zh-TW',{month:'2-digit',day:'2-digit',weekday:'short'})}$('dayDate').textContent=date;put('dayHotel',d.hotel);put('dayHotelNote',d.hotelNote);renderStops()}
+function renderStops(){let host=$('stops');host.innerHTML='';let d=data.days[activeDay];(d.stops||[]).forEach((s,i)=>{let el=document.createElement('div');el.className='stop';el.innerHTML=`<div class="muted" style="color:#578db4;font-weight:700">${esc(s.time||'時間待定')} · ${esc(s.transport||'交通待定')}</div><b style="font-size:14px">${esc(s.place||'未命名景點')}</b><div class="muted">${esc(s.duration||'')} ${s.duration?'停留':''} ${esc(s.note||'')}</div><button class="smallbtn" data-edit>編輯</button><button class="smallbtn" data-del>刪除</button>`;el.querySelector('[data-edit]').onclick=()=>editStop(i);el.querySelector('[data-del]').onclick=()=>{d.stops.splice(i,1);save();renderStops()};host.appendChild(el)})}
+function editStop(i){let d=data.days[activeDay],s=d.stops[i]||{};let time=prompt('時間',s.time||'09:00');if(time===null)return;let place=prompt('景點／活動',s.place||'');if(place===null)return;let transport=prompt('交通方式',s.transport||'步行');if(transport===null)return;let duration=prompt('預計停留時間',s.duration||'1 小時');if(duration===null)return;let note=prompt('備註',s.note||'');if(note===null)return;let v={time,place,transport,duration,note};if(i<0)d.stops.push(v);else d.stops[i]=v;d.stops.sort((a,b)=>a.time.localeCompare(b.time));save();renderStops()}
+$('addStop').onclick=()=>editStop(-1);
+$('saveDayHotel').onclick=()=>{let d=data.days[activeDay];d.hotel=val('dayHotel');d.hotelNote=val('dayHotelNote');save();toast('當日住宿已儲存')};
+$('addExpense').onclick=()=>{let amount=Number(val('eAmount'));if(!val('eItem').trim()||!amount||amount<0){toast('請填寫消費項目及金額');return}data.expenses.push({date:val('eDate'),amount,item:val('eItem'),category:val('eCategory'),currency:val('eCurrency'),payer:val('ePayer')});save();put('eItem','');put('eAmount','');renderExpenses();toast('消費已新增')};
+function renderExpenses(){let host=$('expenseList');host.innerHTML='';let sums={};data.expenses.forEach((e,i)=>{sums[e.currency]=(sums[e.currency]||0)+Number(e.amount);let row=document.createElement('div');row.className='expense';row.innerHTML=`<div style="min-width:0"><b>${esc(e.item)}</b><div class="muted">${esc(e.date)} · ${esc(e.category)} · ${esc(e.payer||'未填付款人')}</div></div><div style="text-align:right;flex-shrink:0"><b>${esc(e.currency)} ${Number(e.amount).toLocaleString()}</b><br><button class="smallbtn" data-del>刪除</button></div>`;row.querySelector('button').onclick=()=>{data.expenses.splice(i,1);save();renderExpenses()};host.appendChild(row)});$('totalExpense').textContent=Object.keys(sums).length?Object.entries(sums).map(([c,n])=>c+' '+n.toLocaleString()).join(' ／ '):'0';$('expenseCount').textContent='共 '+data.expenses.length+' 筆消費';if(!data.expenses.length)host.innerHTML='<div class="muted" style="padding:16px;text-align:center">還沒有消費紀錄，開始記下第一筆吧！</div>'}
+$('addPack').onclick=()=>{let n=val('newPack').trim();if(!n)return;data.packing.push({name:n,cat:val('packCat'),done:false});put('newPack','');save();renderPacking()};
+function renderPacking(){let host=$('packList');host.innerHTML='';let groups={};data.packing.forEach((p,i)=>(groups[p.cat]??=[]).push({...p,i}));Object.entries(groups).forEach(([cat,items])=>{let box=document.createElement('div');box.className='paper';box.innerHTML='<b>📁 '+esc(cat)+'</b>';items.forEach(p=>{let r=document.createElement('div');r.className='checkrow';r.innerHTML=`<input type="checkbox" ${p.done?'checked':''}><span style="flex:1;${p.done?'text-decoration:line-through;opacity:.5':''}">${esc(p.name)}</span><button class="smallbtn" data-edit>編輯</button><button class="smallbtn" data-del>刪除</button>`;r.querySelector('input').onchange=e=>{data.packing[p.i].done=e.target.checked;save();renderPacking()};r.querySelector('[data-edit]').onclick=()=>{let n=prompt('修改項目名稱',p.name);if(n!==null&&n.trim()){data.packing[p.i].name=n.trim();save();renderPacking()}};r.querySelector('[data-del]').onclick=()=>{data.packing.splice(p.i,1);save();renderPacking()};box.appendChild(r)});host.appendChild(box)});let done=data.packing.filter(p=>p.done).length;$('progress').textContent=done+' / '+data.packing.length;$('progressBar').style.width=(data.packing.length?done/data.packing.length*100:0)+'%';if(!data.packing.length)host.innerHTML='<div class="paper muted" style="text-align:center">還沒有行李項目，新增一筆開始準備吧！</div>'}
+$('addMap').onclick=()=>{let n=val('mName').trim();if(!n){toast('請輸入地點名稱');return}data.maps.push({name:n,address:val('mAddress'),note:val('mNote')});['mName','mAddress','mNote'].forEach(id=>put(id,''));save();renderMaps()};
+function renderMaps(){let h=$('mapList');h.innerHTML='';data.maps.forEach((m,i)=>{let d=document.createElement('div');d.className='paper';d.innerHTML=`<b>📍 ${esc(m.name)}</b><div class="muted" style="margin-top:5px">${esc(m.address)}</div><div style="font-size:13px;margin-top:8px">${esc(m.note)}</div><button class="smallbtn" data-del>移除</button>`;d.querySelector('button').onclick=()=>{data.maps.splice(i,1);save();renderMaps()};h.appendChild(d)});if(!data.maps.length)h.innerHTML='<div class="paper muted" style="text-align:center">尚未收藏地點</div>'}
+$('saveInfo').onclick=()=>{['iContact','iInsurance','iEmergency','iInternet','iMemo'].forEach(id=>data.info[id]=val(id));save();toast('旅遊資訊已儲存')};
+function init(){fillBasic();flightIds.forEach(id=>put(id,data.flight[id]));renderHotels();['iContact','iInsurance','iEmergency','iInternet','iMemo'].forEach(id=>put(id,data.info[id]));renderDays();renderExpenses();renderPacking();renderMaps();$('eDate').value=new Date().toISOString().slice(0,10)}
+init();
+})();
+</script>
+</body></html>
